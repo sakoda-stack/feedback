@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI ツール比較 | 社内アンケート結果レポート</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --primary: #FF5C1A;
+    --primary-light: #FF8E5C;
+    --primary-bg: #FFF5F0;
+    --secondary: #4285F4; /* Google Blue */
+    --secondary-bg: #F0F4F8;
+    --white: #FFFFFF;
+    --bg-light: #F8F9FA;
+    --text-main: #1F2937;
+    --text-muted: #546E7A;
+    --border-soft: #E2E8F0;
+    --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+    --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background: var(--bg-light);
+    color: var(--text-main);
+    font-family: 'Inter', 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, 'Noto Sans JP', sans-serif;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+    100% { transform: translateY(0px); }
+  }
+  @keyframes pulseShadow {
+    0% { box-shadow: 0 10px 25px rgba(255, 92, 26, 0.08); }
+    100% { box-shadow: 0 15px 35px rgba(255, 92, 26, 0.18); }
+  }
+
+  .fade-in {
+    opacity: 0;
+    animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.3s; }
+  .delay-4 { animation-delay: 0.4s; }
+
+  .page-wrap {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    display: flex;
+    flex-direction: column;
+    padding: 60px 80px 40px;
+    background: var(--bg-light);
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    color: var(--primary);
+    font-weight: 700;
+    background: var(--white);
+    padding: 6px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--primary-light);
+    width: fit-content;
+    margin-bottom: 24px;
+  }
+
+  .header-main-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    width: 100%;
+  }
+
+  .title-col {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 6vw, 72px);
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+    color: var(--text-main);
+  }
+  h1 span { color: var(--primary); }
+
+  .title-icon {
+    width: 200px;
+    height: 200px;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 16px rgba(0,0,0,0.08));
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .meta-col {
+    display: flex;
+    align-items: baseline;
+    gap: 40px;
+    padding-bottom: 8px;
+  }
+
+  .header-meta {
+    font-size: 18px;
+    color: var(--text-muted);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+
+  .stat-large {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+
+  .stat-large .label {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+  }
+
+  .stat-large .count {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 96px;
+    line-height: 0.75;
+    color: var(--primary);
+    text-shadow: 2px 4px 16px rgba(255, 92, 26, 0.2);
+  }
+
+  .stat-large .unit {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-left: 2px;
+  }
+
+  /* ─── INTRO SECTION ─── */
+  .intro-box {
+    background: var(--white);
+    border-left: 8px solid var(--primary);
+    border-radius: 16px;
+    padding: 40px 56px;
+    margin: 0 80px 56px;
+    animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards, pulseShadow 3s infinite alternate ease-in-out;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .intro-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(90deg, var(--primary-bg) 0%, transparent 100%);
+    opacity: 0.5;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .intro-text {
+    position: relative;
+    z-index: 1;
+    font-size: 18px;
+    color: var(--text-main);
+    font-weight: 500;
+    line-height: 1.8;
+    letter-spacing: 0.03em;
+  }
+
+  .intro-text p { margin-bottom: 1.5em; }
+  .intro-text p:last-child { margin-bottom: 0; }
+
+  .intro-text strong {
+    color: var(--primary);
+    font-weight: 700;
+    background: linear-gradient(transparent 60%, var(--primary-bg) 60%);
+    padding: 0 4px;
+  }
+
+  .main {
+    padding: 0 80px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 64px;
+  }
+
+  /* ─── NOTEBOOK LM SECTION ─── */
+  .pickup-section {
+    display: flex;
+    background: var(--bg-light);
+    border: 1px solid var(--border-soft);
+    border-left: 8px solid var(--secondary);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .pickup-content {
+    flex: 1;
+    padding: 48px 56px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .pickup-badge {
+    display: inline-block;
+    background: var(--secondary);
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 6px 14px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+  }
+
+  .pickup-title {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+  .pickup-title span {
+    font-family: 'Inter', sans-serif;
+    color: var(--secondary);
+    font-size: 32px;
+  }
+
+  .pickup-desc {
+    font-size: 15px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    line-height: 1.8;
+  }
+
+  .video-text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 24px;
+    padding: 12px 20px;
+    background: #FFF0F0;
+    color: #E53935;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    border-radius: 8px;
+    border: 1px solid #FFCDD2;
+    transition: all 0.2s ease;
+  }
+  .video-text-link:hover {
+    background: #FFEBEE;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+  }
+  .video-text-link svg { width: 18px; height: 18px; }
+
+  .pickup-visual-area {
+    width: 320px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 32px;
+    gap: 32px;
+  }
+
+  .pickup-visual {
+    width: 140px;
+    height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--white);
+    border-radius: 50%;
+    box-shadow: var(--shadow-sm);
+    animation: float 5s ease-in-out infinite;
+  }
+  .pickup-visual img {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+  }
+
+  .pickup-open-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--white);
+    color: var(--secondary);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 12px 24px;
+    border-radius: 999px;
+    border: 1px solid var(--border-soft);
+    text-decoration: none;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s;
+  }
+  .pickup-open-btn:hover {
+    background: var(--secondary-bg);
+    border-color: #B3D4FF;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  .pickup-open-btn svg { width: 16px; height: 16px; }
+
+  /* ─── TOOLS SECTION ─── */
+  .tools-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .tools-title {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .tools-title::before {
+    content: '';
+    display: block;
+    width: 20px;
+    height: 6px;
+    background: var(--primary);
+    border-radius: 3px;
+  }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+
+  .tool-card {
+    background: var(--white);
+    border: 1px solid var(--border-soft);
+    border-radius: 20px;
+    padding: 40px 32px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: var(--shadow-sm);
+  }
+  
+  .tool-card:hover { 
+    border-color: var(--primary-light); 
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .tool-icon {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    transition: transform 0.3s ease;
+  }
+  .tool-card:hover .tool-icon { transform: scale(1.1); }
+
+  .tool-name {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: 26px;
+    letter-spacing: 0.02em;
+    color: var(--text-main);
+    line-height: 1;
+  }
+
+  .tool-description {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-muted);
+    flex: 1;
+  }
+
+  .tool-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .tag {
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: var(--bg-light);
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .tag-blue { background: var(--secondary-bg); color: var(--secondary); }
+
+  .open-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--bg-light);
+    color: var(--text-main);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 14px 0;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    transition: all 0.2s;
+    width: 100%;
+  }
+  
+  .tool-card:hover .open-btn { 
+    background: var(--primary); 
+    color: var(--white);
+    border-color: var(--primary);
+  }
+  .open-btn svg { width: 18px; height: 18px; transition: transform 0.2s ease; }
+  .tool-card:hover .open-btn svg { transform: translateX(4px); }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.8);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .modal-overlay.active { display: flex; opacity: 1; }
+
+  .modal {
+    background: var(--white);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 1400px;
+    height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    transform: scale(0.95);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .modal-overlay.active .modal { transform: scale(1); }
+
+  .modal-header {
+    background: var(--bg-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--border-soft);
+    flex-shrink: 0;
+  }
+
+  .modal-title { display: flex; align-items: center; gap: 16px; }
+  .modal-icon { width: 32px; height: 32px; object-fit: contain; }
+  .modal-name { font-family: 'Inter', sans-serif; font-weight: 700; font-size: 20px; color: var(--text-main); }
+
+  .modal-close {
+    width: 40px;
+    height: 40px;
+    background: var(--white);
+    border: 1px solid var(--border-soft);
+    border-radius: 50%;
+    color: var(--text-muted);
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .2s;
+    box-shadow: var(--shadow-sm);
+  }
+  .modal-close:hover { 
+    background: var(--text-main); 
+    color: var(--white);
+    border-color: var(--text-main); 
+    transform: rotate(90deg);
+  }
+
+  .modal-body { flex: 1; overflow: hidden; background: var(--white); }
+  .modal-body iframe { width: 100%; height: 100%; border: none; background: var(--white); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    padding: 32px 80px;
+    background: var(--bg-light);
+    border-top: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .footer-dot { color: var(--border-soft); margin: 0 12px; }
+
+  /* ==========================================================
+     RESPONSIVE DESIGN (スマホ・タブレット向け最適化)
+  ========================================================== */
+  
+  /* タブレット・小さめのPC向け (1024px以下) */
+  @media (max-width: 1024px) {
+    header { padding: 40px; }
+    .header-main-row { flex-direction: column; align-items: flex-start; gap: 32px; }
+    
+    .intro-box { margin: 0 40px 40px; }
+    .main { padding: 0 40px 60px; gap: 48px; }
+
+    .pickup-section { flex-direction: column; }
+    .pickup-visual-area { width: 100%; padding: 40px; border-left: none; border-top: 1px solid var(--border-soft); }
+    
+    .tools-grid { grid-template-columns: repeat(2, 1fr); }
+    
+    footer { padding: 32px 40px; flex-wrap: wrap; justify-content: center; gap: 16px; }
+  }
+
+  /* スマートフォン向け (768px以下) */
+  @media (max-width: 768px) {
+    /* ヘッダー全体をスリム化 */
+    header { padding: 32px 20px 24px; }
+    
+    /* タイトルとアイコンの配置調整 */
+    .title-col { gap: 16px; flex-wrap: wrap; }
+    h1 { font-size: clamp(32px, 8vw, 48px); }
+    .title-icon { width: 56px; height: 56px; }
+    
+    /* メタ情報と96名を縦並びに変更 */
+    .meta-col { flex-direction: column; align-items: flex-start; gap: 8px; padding-bottom: 0; }
+    .header-meta { font-size: 14px; }
+    .stat-large .count { font-size: 64px; }
+    .stat-large .label { font-size: 14px; }
+
+    /* ご挨拶文エリアの余白を調整 */
+    .intro-box { margin: 0 20px 40px; padding: 24px 20px; border-left-width: 6px; }
+    .intro-text { font-size: 15px; line-height: 1.6; }
+
+    /* メインエリアの余白 */
+    .main { padding: 0 20px 40px; gap: 40px; }
+
+    /* NotebookLMエリアの最適化 */
+    .pickup-content { padding: 32px 20px; }
+    .pickup-title { font-size: 22px; }
+    .pickup-title span { font-size: 26px; }
+    .pickup-desc { font-size: 14px; }
+    .video-text-link { width: 100%; justify-content: center; font-size: 13px; text-align: center; }
+    .pickup-open-btn { width: 100%; justify-content: center; }
+
+    /* 4ツール比較カードを1列に変更 */
+    .tools-title { font-size: 22px; }
+    .tools-grid { grid-template-columns: 1fr; gap: 20px; }
+    .tool-card { padding: 24px; gap: 16px; }
+    .tool-name { font-size: 22px; }
+
+    /* モーダル（ポップアップ）の余白調整 */
+    .modal-overlay { padding: 12px; }
+    .modal-header { padding: 16px; }
+    .modal-title { gap: 12px; }
+    .modal-name { font-size: 18px; }
+    .modal-close { width: 32px; height: 32px; font-size: 16px; }
+
+    /* フッターを縦並びに */
+    footer { padding: 24px 20px; flex-direction: column; align-items: center; text-align: center; gap: 12px; }
+    .footer-dot { display: none; }
+    footer span { display: block; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <header class="fade-in">
+    <p class="eyebrow">社内向け フィードバック ＆ ツール紹介</p>
+    
+    <div class="header-main-row">
+      <div class="title-col">
+        <h1>AI<span>利用</span>アンケート<br>結果レポート</h1>
+        <img src="AI.png" alt="AI Icon" class="title-icon">
+      </div>
+      
+      <div class="meta-col">
+        <p class="header-meta">2026年3月 ／ 全社員対象</p>
+        <div class="stat-large">
+          <span class="label">回答者総数</span>
+          <span class="count">96<span class="unit">名</span></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="intro-box delay-1">
+    <div class="intro-text">
+      <p>先日実施したアンケートにご協力いただき、ありがとうございました。<br>今回のフィードバックとして、ツール紹介の一環で<strong>「4大LLM」</strong>にHTMLを作成させたサンプルをご用意しました。各ツールは解析方法やUI（ユーザーインターフェース：見た目）に違いがありますので、ぜひ見比べてご覧ください。</p>
+      <p>また、アンケートで最も多かったご意見は<strong>「情報の取り扱い」</strong>に関するものでした。皆さまのセキュリティ意識の高さの表れと受け止めております。</p>
+      <p>今後は、社内セキュリティに関する説明会の開催も予定しています。皆さまが安心してツールを活用し、業務改善につなげられるようサポートしてまいりますので、引き続きよろしくお願いいたします。</p>
+    </div>
+  </div>
+
+  <div class="main">
+    
+    <section class="pickup-section fade-in delay-2">
+      <div class="pickup-content">
+        <span class="pickup-badge">PICK UP</span>
+        <h2 class="pickup-title">社内資料の整理・検索に特化したAI<br><span>NotebookLM</span></h2>
+        <p class="pickup-desc">
+          Googleが提供する「NotebookLM」は、自分がアップロードしたPDFやドキュメント（ソース）の情報のみに基づいて回答を生成するAIアシスタントです。<br>
+          一般的なLLMとは異なり、指定した資料の範囲外から推測して答えること（ハルシネーション）が極めて少なく、社内規程の確認、マニュアル検索、長文議事録の要約など、正確性が求められる業務に非常に効果的です。
+        </p>
+        <div class="tool-tags">
+          <span class="tag tag-blue">グラウンディング（RAG）</span>
+          <span class="tag tag-blue">情報整理</span>
+          <span class="tag tag-blue">Google Workspace連携</span>
+        </div>
+
+        <a href="https://www.youtube.com/watch?v=4shjUSh9DTQ" target="_blank" class="video-text-link">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"></path></svg>
+          参考動画：NotebookLMとは？（使い方ガイド）を視聴する
+        </a>
+      </div>
+      
+      <div class="pickup-visual-area">
+        <div class="pickup-visual">
+          <img src="Notebook.png" alt="NotebookLM">
+        </div>
+        <a href="https://notebooklm.google.com/" target="_blank" class="pickup-open-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+          NotebookLMを開く
+        </a>
+      </div>
+    </section>
+
+    <section class="tools-section fade-in delay-3">
+      <div class="tools-header">
+        <p class="tools-title">同じプロンプトで生成 - 4ツール比較</p>
+      </div>
+
+      <div class="tools-grid">
+        <div class="tool-card" onclick="openModal('gemini')">
+          <img class="tool-icon" src="Gemini.png" alt="Gemini">
+          <div class="tool-name">Gemini</div>
+          <div class="tool-description">Googleが開発。シンプルで読みやすいレイアウトを採用。グリッドカードとドーナツ・棒グラフを組み合わせ、見やすさを重視したスタンダードなダッシュボード。</div>
+          <div class="tool-tags">
+            <span class="tag">ライトテーマ</span>
+            <span class="tag">グリッドレイアウト</span>
+            <span class="tag">シンプル</span>
+          </div>
+          <button class="open-btn">
+            レポートを見る
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <div class="tool-card" onclick="openModal('claude')">
+          <img class="tool-icon" src="Claude.png" alt="Claude">
+          <div class="tool-name">Claude</div>
+          <div class="tool-description">Anthropicが開発。エディトリアル誌のような洗練されたデザイン。ダークヘッダー×オフホワイト本文で高い可読性を実現。IBMフォントを使った情報設計が特徴的。</div>
+          <div class="tool-tags">
+            <span class="tag">エディトリアル</span>
+            <span class="tag">タイポグラフィ重視</span>
+            <span class="tag">高密度</span>
+          </div>
+          <button class="open-btn">
+            レポートを見る
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <div class="tool-card" onclick="openModal('chatgpt')">
+          <img class="tool-icon" src="ChatGPT.png" alt="ChatGPT">
+          <div class="tool-name">ChatGPT</div>
+          <div class="tool-description">OpenAIが開発。ダークモードを採用し、ネイビー系グラデーションで洗練された印象。12カラムグリッドによる緻密なレイアウトが特徴。データ可視化に注力。</div>
+          <div class="tool-tags">
+            <span class="tag">ダークモード</span>
+            <span class="tag">データドリブン</span>
+            <span class="tag">モダン</span>
+          </div>
+          <button class="open-btn">
+            レポートを見る
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <div class="tool-card" onclick="openModal('manus')">
+          <img class="tool-icon" src="Manus.png" alt="Manus">
+          <div class="tool-name">Manus</div>
+          <div class="tool-description">自律型AIエージェント。パープルグラデーションをベースにした鮮やかなデザイン。ホワイトカードとカラフルなビジュアルで視覚的インパクトを重視した構成。</div>
+          <div class="tool-tags">
+            <span class="tag">カラフル</span>
+            <span class="tag">エージェント型</span>
+            <span class="tag">インパクト重視</span>
+          </div>
+          <button class="open-btn">
+            レポートを見る
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="fade-in delay-4">
+    <span>AI利用推進プロジェクト</span>
+    <span>同一プロンプトによる生成結果の比較 — UIデザインと情報構造の違いに注目</span>
+    <span>2026.03</span>
+  </footer>
+</div>
+
+<div class="modal-overlay" id="modal-gemini">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">
+        <img class="modal-icon" src="Gemini.png" alt="Gemini">
+        <span class="modal-name">Gemini — アウトプット</span>
+      </div>
+      <button class="modal-close" onclick="closeModal('gemini')">✕</button>
+    </div>
+    <div class="modal-body">
+      <iframe src="Gemini.html" title="Gemini Report"></iframe>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-claude">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">
+        <img class="modal-icon" src="Claude.png" alt="Claude">
+        <span class="modal-name">Claude — アウトプット</span>
+      </div>
+      <button class="modal-close" onclick="closeModal('claude')">✕</button>
+    </div>
+    <div class="modal-body">
+      <iframe src="Claude.html" title="Claude Report"></iframe>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-chatgpt">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">
+        <img class="modal-icon" src="ChatGPT.png" alt="ChatGPT">
+        <span class="modal-name">ChatGPT — アウトプット</span>
+      </div>
+      <button class="modal-close" onclick="closeModal('chatgpt')">✕</button>
+    </div>
+    <div class="modal-body">
+      <iframe src="ChatGPT.html" title="ChatGPT Report"></iframe>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-manus">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">
+        <img class="modal-icon" src="Manus.png" alt="Manus">
+        <span class="modal-name">Manus — アウトプット</span>
+      </div>
+      <button class="modal-close" onclick="closeModal('manus')">✕</button>
+    </div>
+    <div class="modal-body">
+      <iframe src="Manus.html" title="Manus Report"></iframe>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openModal(tool) {
+    document.getElementById('modal-' + tool).classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(tool) {
+    document.getElementById('modal-' + tool).classList.remove('active');
+    document.body.style.overflow = '';
+  }
+  // Close on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === this) {
+        this.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+    });
+  });
+  // ESC key
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.active').forEach(m => {
+        m.classList.remove('active');
+        document.body.style.overflow = '';
+      });
+    }
+  });
+</script>
+
+</body>
+</html>

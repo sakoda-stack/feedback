@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>社員AIアンケート 分析ダッシュボード</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+        }
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--secondary-color);
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+        h2 { color: var(--primary-color); }
+        
+        .insight-box {
+            background-color: #eaf2f8;
+            border-left: 5px solid var(--secondary-color);
+            padding: 20px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+        }
+        .insight-box ul { margin: 0; padding-left: 20px; }
+        .insight-box li { margin-bottom: 8px; }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        .chart-card {
+            background: #fafafa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e1e8ed;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .chart-card h3 {
+            margin-top: 0;
+            font-size: 1.1em;
+            color: #555;
+            text-align: center;
+        }
+        canvas { max-width: 100%; }
+
+        .voices-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+        }
+        .voice-card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-top: 4px solid #e74c3c;
+        }
+        .voice-card.blue { border-top-color: #3498db; }
+        .voice-item {
+            background: #f9f9f9;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            font-size: 0.95em;
+            border-left: 3px solid #ccc;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📊 社員AI利用アンケート 分析レポート</h1>
+
+    <div class="insight-box">
+        <h2 style="margin-top: 0; color: #2980b9;">💡 分析サマリー（全体傾向）</h2>
+        <ul>
+            <li><strong>利用状況:</strong> 「よく使う」「たまに使う」と回答した社員が全体の約73%を占め、社内でAI活用が定着しつつあります。</li>
+            <li><strong>業務削減効果:</strong> すでに「週30分〜3時間以上」の業務削減効果を感じている社員が半数近くおり、目に見える成果が表れています。</li>
+            <li><strong>活用ニーズ:</strong> 「提案書作成」「要約」「メール作成」など、日々のドキュメントワーク・文章作成に強いニーズが集中しています。</li>
+            <li><strong>求められる会社の支援:</strong> 意欲が高い一方で、<strong>セキュリティ・情報漏洩への不安</strong>が多数挙げられています。「推奨ツールの案内」「使い方の具体例・活用事例」といった安全な活用指針が求められています。</li>
+        </ul>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="chart-card">
+            <h3>AIを使う機会（利用頻度）</h3>
+            <canvas id="chartQ4"></canvas>
+        </div>
+        <div class="chart-card">
+            <h3>AIによる業務削減時間</h3>
+            <canvas id="chartQ7"></canvas>
+        </div>
+        <div class="chart-card">
+            <h3>今後のAI利用意向</h3>
+            <canvas id="chartQ10"></canvas>
+        </div>
+        <div class="chart-card">
+            <h3>現在使っているツール（上位）</h3>
+            <canvas id="chartQ5"></canvas>
+        </div>
+        <div class="chart-card">
+            <h3>AIでやりたいこと（上位）</h3>
+            <canvas id="chartQ8"></canvas>
+        </div>
+        <div class="chart-card">
+            <h3>会社に必要なサポート（上位）</h3>
+            <canvas id="chartQ9"></canvas>
+        </div>
+    </div>
+
+    <h2>🗣️ 現場のリアルな声（自由記述より一部抜粋）</h2>
+    <div class="voices-grid">
+        <div class="voice-card blue">
+            <h3>📝 AIで改善したい「手間のかかる業務」</h3>
+            <div class="voice-item">全物件の契約書類の手入力作業</div>
+            <div class="voice-item">煩雑なデータを集計する</div>
+            <div class="voice-item">スケジュール管理や安全日誌の作成、行動評価の打ち込み</div>
+            <div class="voice-item">会議の議事録作成（現在のAIでは識別精度に課題があり手入力を継続中）</div>
+            <div class="voice-item">年間の注文項目の集計等、データ管理表がAIで拾えない文言になっており、集計に数週間を要する</div>
+        </div>
+        <div class="voice-card">
+            <h3>⚠️ AIに関する懸念・不安な点</h3>
+            <div class="voice-item">セキュリティ、プライバシー保護や社外秘文書の漏洩対策（イーラーニング等は必須かと思う）</div>
+            <div class="voice-item">AIの能力を信用しきれないため、結局回答が正しいのか調べてしまい二度手間になる懸念</div>
+            <div class="voice-item">AIが活用された時の人員削減の有無</div>
+            <div class="voice-item">会社として具体的な指針が無いので、どこまでの使用が許されているのか気になる</div>
+            <div class="voice-item">無意識に意図を含んだ質問をしてしまい、AIの回答に正当性がなくなる場合があること</div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Chart.js の共通設定
+Chart.defaults.font.family = "'Helvetica Neue', 'Hiragino Sans', 'Meiryo', sans-serif";
+Chart.defaults.color = '#555';
+
+// 円グラフ共通オプション
+const pieOptions = {
+    responsive: true,
+    plugins: { legend: { position: 'bottom' } }
+};
+
+// 横棒グラフ共通オプション
+const hBarOptions = {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: { x: { beginAtZero: true, title: { display: true, text: '回答人数' } } }
+};
+
+// Q4: AIを使う機会 (Pie)
+new Chart(document.getElementById('chartQ4'), {
+    type: 'doughnut',
+    data: {
+        labels: ["たまに使う", "よく使う", "試したことがある", "まだ使う機会がない"],
+        datasets: [{
+            data: [40, 30, 16, 10],
+            backgroundColor: ['#36A2EB', '#4BC0C0', '#FFCE56', '#FF6384']
+        }]
+    },
+    options: pieOptions
+});
+
+// Q7: 削減時間 (Bar)
+new Chart(document.getElementById('chartQ7'), {
+    type: 'bar',
+    data: {
+        labels: ["0分", "週30分未満", "週30分〜1時間", "週1〜3時間", "週3時間以上"],
+        datasets: [{
+            label: '人数',
+            data: [29, 24, 23, 17, 3],
+            backgroundColor: '#3498db'
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, title: { display: true, text: '回答人数' } } }
+    }
+});
+
+// Q10: 利用意向 (Pie)
+new Chart(document.getElementById('chartQ10'), {
+    type: 'pie',
+    data: {
+        labels: ["条件が合えば使いたい", "ぜひ使いたい", "今は必要性を感じない"],
+        datasets: [{
+            data: [53, 36, 7],
+            backgroundColor: ['#4BC0C0', '#36A2EB', '#9966FF']
+        }]
+    },
+    options: pieOptions
+});
+
+// Q5: 使ったツール (Horizontal Bar)
+new Chart(document.getElementById('chartQ5'), {
+    type: 'bar',
+    data: {
+        labels: ["Gemini", "ChatGPT", "Canva", "NotebookLM", "Notion", "GitHub Copilot"],
+        datasets: [{
+            data: [77, 67, 8, 6, 5, 2],
+            backgroundColor: '#9b59b6'
+        }]
+    },
+    options: hBarOptions
+});
+
+// Q8: やりたいこと (Horizontal Bar)
+new Chart(document.getElementById('chartQ8'), {
+    type: 'bar',
+    data: {
+        labels: ["提案書作成", "要約", "メール文章作成", "アイデア出し", "調べもの", "Excel補助", "アプリ開発"],
+        datasets: [{
+            data: [63, 52, 49, 40, 37, 27, 22],
+            backgroundColor: '#1abc9c'
+        }]
+    },
+    options: hBarOptions
+});
+
+// Q9: 必要なサポート (Horizontal Bar)
+new Chart(document.getElementById('chartQ9'), {
+    type: 'bar',
+    data: {
+        labels: ["推奨ツール案内", "相談窓口", "活用事例", "使い方の具体例", "デモ動画", "共有会"],
+        datasets: [{
+            data: [53, 37, 35, 35, 14, 8],
+            backgroundColor: '#f39c12'
+        }]
+    },
+    options: hBarOptions
+});
+</script>
+
+</body>
+</html>
